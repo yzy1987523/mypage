@@ -1,0 +1,21 @@
+{
+  "name": "mypage",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Igloo-style 3D landing page (L1 visual reproduction) — Vite + Three.js + GSAP",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "@fontsource/ibm-plex-mono": "^5.0.13",
+    "gsap": "^3.12.5",
+    "postprocessing": "^6.35.3",
+    "three": "^0.168.0"
+  },
+  "devDependencies": {
+    "vite": "^5.4.10"
+  }
+}

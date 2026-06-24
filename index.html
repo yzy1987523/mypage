@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#A0A5B1" />
+    <meta name="description" content="MyPage — scroll-driven 3D portfolio." />
+    <meta property="og:title" content="MyPage" />
+    <meta property="og:description" content="Scroll-driven 3D portfolio." />
+    <meta property="og:type" content="website" />
+    <title>MyPage</title>
+  </head>
+  <body>
+    <!-- Fixed full-viewport layers (stacked behind everything). -->
+    <div id="webgl"></div>
+    <div id="fog-overlay" aria-hidden="true"></div>
+
+    <!-- Top brand + bottom tagline, fixed in viewport. -->
+    <div id="ui" aria-hidden="false">
+      <header>
+        <span class="brand">MyPage</span>
+        <span class="brand-right" id="brand-right">Scroll to explore</span>
+      </header>
+      <footer>
+        <span class="tagline" id="tagline">Building something on the frontier.</span>
+      </footer>
+    </div>
+
+    <!--
+      Single-page "stage" — every project card + the contact card live
+      in the same fixed viewport. We toggle their opacity / transform
+      based on the global scroll progress so they fade and slide in /
+      out, but the page never actually scrolls between them. There is
+      no "next page" of content; the user just keeps scrolling and
+      each card takes its turn.
+    -->
+    <main id="stage" aria-label="Project showcase">
+      <!-- Hero: appears at the very top of the scroll -->
+      <div class="stage-item stage-hero" data-stage="hero">
+        <div class="hero-copy">
+          <h1 class="hero-title">A studio at the frontier.</h1>
+          <p class="hero-sub">Three projects. Scroll to walk through them.</p>
+        </div>
+      </div>
+
+      <!-- Project 01: slides in from the sides, holds, then shrinks. -->
+      <div class="stage-item stage-project" data-stage="project-1">
+        <div class="project-card project-card--left" data-project-card>
+          <div class="project-media" data-project-media></div>
+          <div class="project-body">
+            <span class="project-num">01</span>
+            <h2 class="project-title" data-project-title></h2>
+            <p class="project-desc" data-project-desc></p>
+            <a class="project-link" data-project-link href="#" target="_blank" rel="noopener">
+              View case study →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 02: mirrored layout, slides from the other side. -->
+      <div class="stage-item stage-project" data-stage="project-2">
+        <div class="project-card project-card--right" data-project-card>
+          <div class="project-media" data-project-media></div>
+          <div class="project-body">
+            <span class="project-num">02</span>
+            <h2 class="project-title" data-project-title></h2>
+            <p class="project-desc" data-project-desc></p>
+            <a class="project-link" data-project-link href="#" target="_blank" rel="noopener">
+              View case study →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 03: back to left layout. -->
+      <div class="stage-item stage-project" data-stage="project-3">
+        <div class="project-card project-card--left" data-project-card>
+          <div class="project-media" data-project-media></div>
+          <div class="project-body">
+            <span class="project-num">03</span>
+            <h2 class="project-title" data-project-title></h2>
+            <p class="project-desc" data-project-desc></p>
+            <a class="project-link" data-project-link href="#" target="_blank" rel="noopener">
+              View case study →
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact: same viewport, fades in at the end. -->
+      <div class="stage-item stage-contact" data-stage="contact">
+        <div class="contact-card">
+          <span class="contact-eyebrow">Contact</span>
+          <h2 class="contact-title">Let's build something together.</h2>
+          <p class="contact-desc">
+            Open to collaborations, commissions, and conversations about
+            the next interesting problem.
+          </p>
+          <div class="contact-links">
+            <a href="mailto:hello@mypage.example" class="contact-link">hello@mypage.example</a>
+            <a href="#" class="contact-link" target="_blank" rel="noopener">GitHub</a>
+            <a href="#" class="contact-link" target="_blank" rel="noopener">LinkedIn</a>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!--
+      Hold-progress bar: while a project card is at maximum size we
+      fill this bar from 0 → 100% so the user can see how much scroll
+      is left before the next card takes over.
+    -->
+    <div id="progress-rail" aria-hidden="true">
+      <div id="progress-fill"></div>
+    </div>
+
+    <!--
+      Spacer that creates scrollable range (5 × 100vh). The stage
+      itself is `position: fixed` so it stays in the viewport no
+      matter how far the user scrolls.
+    -->
+    <div id="scroll-spacer"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

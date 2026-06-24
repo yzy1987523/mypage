@@ -1,0 +1,322 @@
+/* ── IBM Plex Mono (offline, via @fontsource) ─────────────────────── */
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+
+:root {
+  --bg-color: #A0A5B1;
+  --fg-color: #ffffff;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html,
+html body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  background-color: var(--bg-color);
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-family: var(--font-mono);
+}
+
+body {
+  overflow-x: hidden;
+  color: var(--fg-color);
+}
+
+/* ── WebGL canvas container (fixed, behind everything) ───────────── */
+#webgl {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1;
+  touch-action: none;
+}
+#webgl canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+/* ── Fog overlay (CSS-driven) ─────────────────────────────────────── */
+#fog-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--bg-color);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2;
+  will-change: opacity;
+}
+
+/* ── Top brand + bottom tagline ───────────────────────────────────── */
+#ui {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 32px;
+  color: var(--fg-color);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  z-index: 5;
+}
+#ui header { display: flex; justify-content: space-between; align-items: center; gap: 16px; text-shadow: 0 0 4px rgba(255, 255, 255, 0.25); }
+#ui footer { display: flex; justify-content: space-between; align-items: flex-end; text-shadow: 0 0 4px rgba(255, 255, 255, 0.25); }
+.brand { font-weight: 500; }
+.brand-right { font-weight: 400; opacity: 0; font-size: 11px; transition: opacity 0.4s ease; }
+.brand-right.is-visible { opacity: 0.6; }
+.tagline { font-weight: 400; max-width: 60ch; text-align: right; }
+
+@media (max-width: 600px) {
+  #ui { padding: 16px 18px; font-size: 11px; }
+  .tagline { max-width: 24ch; }
+}
+
+/* ── Stage: every card lives in the SAME fixed viewport ──────────── */
+#stage {
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.stage-item {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 80px 32px;
+  pointer-events: none;          /* let mouse pass through to canvas where needed */
+  will-change: opacity, transform, filter;
+  /* NO transition — JS writes these properties every frame. */
+}
+
+/* ── Hero copy ──────────────────────────────────────────────────── */
+.hero-copy {
+  text-align: center;
+}
+.hero-title {
+  margin: 0 0 12px;
+  font-size: clamp(28px, 5vw, 56px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.3);
+}
+.hero-sub {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+/* ── Project cards ──────────────────────────────────────────────── */
+.project-card {
+  display: grid;
+  grid-template-columns: minmax(280px, 1.1fr) minmax(260px, 1fr);
+  gap: 32px;
+  align-items: center;
+  width: 100%;
+  max-width: 1080px;
+  pointer-events: auto;
+  transform-origin: center center;
+  will-change: opacity, transform, filter;
+}
+.project-card--right {
+  grid-template-columns: minmax(260px, 1fr) minmax(280px, 1.1fr);
+}
+.project-card--right .project-media { order: 2; }
+.project-card--right .project-body  { order: 1; }
+
+.project-media,
+.project-body {
+  will-change: opacity, transform;
+  /* NO transition. JS owns these. */
+}
+
+/* Children default to off-screen. */
+.project-card--left  .project-media { transform: translate3d(-90px, 0, 0); opacity: 0; }
+.project-card--left  .project-body  { transform: translate3d( 90px, 0, 0); opacity: 0; }
+.project-card--right .project-media { transform: translate3d( 90px, 0, 0); opacity: 0; }
+.project-card--right .project-body  { transform: translate3d(-90px, 0, 0); opacity: 0; }
+
+.project-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: linear-gradient(135deg, var(--c1), var(--c2) 50%, var(--c3));
+  background-size: 200% 200%;
+  animation: mediaDrift 12s ease-in-out infinite;
+  overflow: hidden;
+}
+@keyframes mediaDrift {
+  0%, 100% { background-position: 0% 0%; }
+  50%      { background-position: 100% 100%; }
+}
+.media-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(255,255,255,0.18) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.18) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mix-blend-mode: overlay;
+}
+.media-glow {
+  position: absolute;
+  width: 60%; height: 60%; top: 20%; left: 20%;
+  background: radial-gradient(circle, rgba(255,255,255,0.55), transparent 70%);
+  animation: mediaGlow 4s ease-in-out infinite alternate;
+}
+@keyframes mediaGlow {
+  from { transform: scale(1); opacity: 0.6; }
+  to   { transform: scale(1.15); opacity: 0.95; }
+}
+.media-label {
+  position: absolute;
+  left: 12px; bottom: 12px;
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 0 0 4px rgba(0, 0, 0, 0.25);
+}
+
+.project-body { display: flex; flex-direction: column; gap: 12px; }
+.project-num { font-size: 11px; letter-spacing: 0.2em; opacity: 0.6; }
+.project-title {
+  margin: 0;
+  font-size: clamp(24px, 3.6vw, 40px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: 0 0 6px rgba(255, 255, 255, 0.2);
+}
+.project-desc {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  opacity: 0.9;
+  max-width: 46ch;
+}
+.project-link {
+  margin-top: 8px;
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+  padding-bottom: 4px;
+  align-self: flex-start;
+  transition: border-color 0.25s ease, transform 0.25s ease;
+}
+.project-link:hover {
+  border-color: rgba(255, 255, 255, 1);
+  transform: translateX(2px);
+}
+
+/* ── Contact card ───────────────────────────────────────────────── */
+.contact-card {
+  text-align: center;
+  max-width: 640px;
+  pointer-events: auto;
+}
+.contact-eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.contact-title {
+  margin: 14px 0 16px;
+  font-size: clamp(28px, 4.4vw, 48px);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  text-shadow: 0 0 8px rgba(255, 255, 255, 0.25);
+}
+.contact-desc {
+  margin: 0 0 28px;
+  font-size: 14px;
+  line-height: 1.6;
+  text-transform: none;
+  opacity: 0.85;
+}
+.contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px 28px;
+}
+.contact-link {
+  font-size: 12px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fg-color);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.4);
+  padding-bottom: 3px;
+  transition: border-color 0.25s ease;
+}
+.contact-link:hover { border-color: rgba(255, 255, 255, 1); }
+
+/* ── Hold-progress bar (visible only while a card is at max size) ── */
+#progress-rail {
+  position: fixed;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.15);
+  z-index: 6;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  overflow: hidden;
+}
+#progress-rail.is-visible { opacity: 1; }
+#progress-fill {
+  height: 100%;
+  width: 0%;
+  background: rgba(255, 255, 255, 0.85);
+  /* NO transition — JS writes width every scroll tick. */
+}
+
+/* ── Scroll spacer ─────────────────────────────────────────────── */
+#scroll-spacer {
+  position: relative;
+  width: 100%;
+  /* 10 viewports of scrollable range — gives the user real distance
+     to slow down on each project, so the "hold" phase of every card
+     has time to register. */
+  height: 1000vh;
+  pointer-events: none;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────── */
+@media (max-width: 760px) {
+  .project-card,
+  .project-card--right {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  .project-card--right .project-media { order: 0; }
+  .project-card--right .project-body  { order: 1; }
+  .stage-item { padding: 64px 20px; }
+}

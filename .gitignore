@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Vite cache
+.vite/
+
+# Local dev / preview logs
+_dev.log
+_preview.log
+
+# Original Igloo site snapshot (analysis data only — kept for
+# reference but not part of the MyPage deliverable)
+_igloo_raw.html
+_igloo_analysis/
+
+# Local baoyu-url-to-markdown skill config (machine-specific)
+.baoyu-skills/
+
+# Verification output directories (artifacts from the dev scripts)
+_verify_out/
+_verify_scroll_out/
+_verify_transitions_out/
+_verify_stages_out/
+_verify_follow_out/
+_verify_matrices_out/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
